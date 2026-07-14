@@ -33,10 +33,10 @@ whole experiment.
 | Item                          | Cost              |
 |-------------------------------|-------------------|
 | Claude Max 5x subscription    | $100 / mo         |
-| VPS (Hetzner 4 GB)            | ~$8 / mo          |
-| Domain                        | ~$12 / yr         |
-| Starting capital (virtual card) | $50 one-time    |
-| **Monthly bar to beat**       | **~$110 / mo**    |
+| VPS (Hetzner CX22, 4 GB)      | ~$4–8 / mo        |
+| Domain (.xyz, first year)     | ~$1               |
+| Starting capital (virtual card) | $25 one-time    |
+| **Monthly bar to beat**       | **~$105 / mo**    |
 
 A $20 Pro plan cannot feed a 24/7 agent — it exhausts its 5-hour usage windows
 after roughly an hour of agent work and hits weekly caps midweek. Max 5x is the
@@ -49,23 +49,28 @@ Some things legally or practically require a human: identity verification,
 payment onboarding, accepting terms of service. Do these once, then get out of
 the way.
 
-1. **VPS**: Hetzner CX22/CPX21 (4 GB RAM, ~$5–9/mo), Ubuntu 24.04. Any 4 GB
-   VPS works; 4 GB matters because the agent uses a headless Chromium.
+1. **VPS**: Hetzner CX22 (4 GB RAM, ~$4–5/mo), Ubuntu 24.04. Any 4 GB VPS
+   works; 4 GB matters because the agent uses a headless Chromium.
 2. **Telegram bot**: talk to `@BotFather`, create a bot, save the token. Send
    your new bot a message, then open
    `https://api.telegram.org/bot<TOKEN>/getUpdates` to read your `chat.id`.
 3. **Stripe**: create the account (KYC — must be you), then make a
    **restricted key**: write access to Products, Prices, Payment Links;
    read access to Balance and Charges. Never give it the full secret key.
-4. **Domain**: buy one (~$12). Point DNS at Cloudflare (free) so the agent can
-   manage records via API token.
+4. **Domain**: `.xyz` at Porkbun, **~$1 first year** (Spaceship sells it
+   ~$0.95 if you'd rather). Turn **auto-renew OFF** — renewal is ~$13/yr and
+   is a month-11 decision, not a default. WHOIS privacy is free. Point DNS at
+   Cloudflare (free) so one API token covers DNS, hosting, and inbound email.
 5. **Email**: Resend (free tier) for sending from the domain; Cloudflare Email
    Routing to forward inbound mail to an inbox the agent can read.
-6. **Virtual card**: Privacy.com / Revolut disposable card, **hard limit $50**.
-   This is the agent's entire spending money.
+6. **Virtual card**: Privacy.com / Revolut disposable card, **hard limit $25**.
+   This is the agent's entire spending money, and its rules cap any single
+   autonomous purchase at $5.
 7. **GitHub**: fine-grained PAT scoped to this repo (contents: read/write) so
    the supervisor can push the audit trail.
-8. **Vercel**: API token (free tier) so it can deploy products.
+8. **Hosting**: nothing to buy. Cloudflare Pages/Workers' free tier allows
+   commercial use; Vercel's free Hobby plan does not (a ToS trap that forces a
+   $20/mo upgrade). The Cloudflare token from step 4 covers hosting too.
 9. **Claude auth**: on your own machine run `claude setup-token`, copy the
    token. This bills your Max subscription, not per-token API pricing.
 10. On the VPS as root:
@@ -80,9 +85,9 @@ the way.
 | Capability        | Service                    | Why it's enough                          |
 |-------------------|----------------------------|------------------------------------------|
 | Receive money     | Stripe restricted key      | Payment links can sell anything digital  |
-| Spend money       | Virtual card, $50 hard cap | Bounded worst case                       |
+| Spend money       | Virtual card, $25 hard cap | Bounded worst case                       |
 | Public identity   | Domain + Resend + inbox    | Sign up for services, talk to customers  |
-| Ship products     | Vercel + GitHub tokens     | Websites, tools, APIs, docs              |
+| Ship products     | Cloudflare Pages + GitHub  | Free tier allows commercial use          |
 | No-API services   | Playwright + Chromium      | Anything with only a web UI              |
 | Research          | Claude Code web search     | Built in                                 |
 | Owner channel     | Telegram bot               | Reports out, steering in, approvals      |
@@ -110,7 +115,7 @@ the way.
   the hard rules; your one prompt a day is the course correction.
 - **`--dangerously-skip-permissions` is acceptable here only because** the VPS
   is disposable, the agent runs as a non-root user, every credential is scoped
-  and revocable, and total spendable money is $50. Never run this way on a
+  and revocable, and total spendable money is $25. Never run this way on a
   machine you care about.
 - **KYC walls are real.** Stripe, banks, some platforms require a human. The
   constitution tells the agent to queue those as decisions for you, not to
