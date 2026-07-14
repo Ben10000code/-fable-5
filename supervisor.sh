@@ -4,12 +4,17 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 
+if [ ! -f ./.env ]; then
+  echo "FATAL: .env missing (cp .env.example .env and fill it in)" >&2
+  exit 1
+fi
 set -a
 source ./.env
 set +a
 
 INTERVAL="${HEARTBEAT_INTERVAL_SECONDS:-2700}"
 CYCLE_TIMEOUT="${CYCLE_TIMEOUT_SECONDS:-3000}"
+LIMIT_BACKOFF="${LIMIT_BACKOFF_SECONDS:-3600}"
 MODEL="${CLAUDE_MODEL:-sonnet}"
 mkdir -p logs
 
@@ -34,7 +39,7 @@ while true; do
 
   sleep_for="$INTERVAL"
   if [ "$code" -ne 0 ] && grep -qiE 'rate limit|usage limit|out of (credit|usage)|overloaded' "$log"; then
-    sleep_for=3600  # out of tokens: nap until the usage window resets
+    sleep_for="$LIMIT_BACKOFF"  # out of tokens: nap until the usage window resets
     echo "$ts usage-limited, sleeping ${sleep_for}s" >>logs/supervisor.log
   fi
   sleep "$sleep_for"

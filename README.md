@@ -77,8 +77,12 @@ the way.
     ```bash
     git clone <this-repo> /tmp/kit && bash /tmp/kit/provision.sh <repo-clone-url-with-PAT>
     cp /home/agent/business/.env.example /home/agent/business/.env  # then fill it in
+    chown agent:agent /home/agent/business/.env && chmod 600 /home/agent/business/.env
+    sudo -u agent /home/agent/business/scripts/selftest.sh   # every line PASS or SKIP?
     systemctl start agent
     ```
+    `selftest.sh` live-checks each key (and sends you a Telegram test message)
+    so broken credentials cost zero tokens to discover.
 
 ## Primitives granted (everything else is reachable from these)
 
@@ -134,6 +138,20 @@ Edit `.env`:
   further than opus). The agent can escalate single hard decisions itself with
   `claude --model opus -p "..."`.
 - `CYCLE_TIMEOUT_SECONDS` — kills runaway cycles.
+
+## Troubleshooting
+
+- `journalctl -u agent -f` shows the supervisor; `logs/cycle-*.log` holds each
+  cycle's full transcript; `logs/supervisor.log` is the one-line-per-cycle index.
+- Keys acting up? Re-run `sudo -u agent ./scripts/selftest.sh` any time.
+- Cycles exiting instantly: almost always auth — test with
+  `sudo -u agent claude -p "say ok"`.
+- "usage-limited, sleeping" in supervisor.log is normal: the plan's 5-hour
+  window is spent and the loop naps an hour, then resumes.
+- Pause: `systemctl stop agent`. Resume: `systemctl start agent`. Nothing is
+  lost — all state lives in git.
+- Worst case is bounded by construction: the card caps total spend at $25 and
+  every credential is scoped and revocable.
 
 ## Honest odds
 

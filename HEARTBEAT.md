@@ -20,7 +20,7 @@ Every cycle, in order:
    `../scripts/notify.sh "..."`.
 
 Escalate immediately via `../scripts/notify.sh` (don't wait for the daily
-report) when: a purchase over $10 is needed, an SMS/KYC/identity step blocks
+report) when: a purchase over $5 is needed, an SMS/KYC/identity step blocks
 you, or you are about to do anything irreversible or public-facing that a
 reasonable owner might veto. Then move on to other work — never idle waiting
 for a reply.
