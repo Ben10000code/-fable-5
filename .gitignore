@@ -1,0 +1,4 @@
+.env
+logs/
+.telegram_offset
+node_modules/

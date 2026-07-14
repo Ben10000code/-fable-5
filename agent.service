@@ -1,0 +1,14 @@
+[Unit]
+Description=Autonomous business agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=agent
+WorkingDirectory=/home/agent/business
+ExecStart=/home/agent/business/supervisor.sh
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
